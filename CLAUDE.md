@@ -20,14 +20,17 @@ This is a Vite + TypeScript project (no framework) featuring various simulation 
 
 ### Canvas & Animation System
 
-- **`createAnimatedCanvas`** (`lib/canvas.ts`): Main helper for free-form sims; calls update then draw every frame
-- **`createAnimatedGridCanvas`** (`lib/grid-canvas.ts`): Grid-based sims with a cell-snapped canvas and controllable FPS
+- **`createAnimatedCanvas`** (`lib/canvas.ts`): Main helper for free-form sims; takes `{ setup, update, draw }`, runs `setup` once the canvas has a size, then update and draw every frame
+- **`createAnimatedGridCanvas`** (`lib/grid-canvas.ts`): Grid-based sims with a cell-snapped canvas and controllable FPS; takes `{ cellSize, fps, setup, resize, update, draw }`, where `resize` fits the sim's cells whenever rows/cols change
 - **`createResponsiveCanvas`** (`lib/canvas.ts`): Handles responsive, high-DPI canvas sizing; the single source of truth for canvas size
 - **`startAnimationLoop`** (`lib/canvas.ts`): Core requestAnimationFrame loop used by the helpers above
 
+Canvas sizing starts from the ResizeObserver's first report (after the page script runs, before first paint), so the canvas size is 0×0 at the top level of `main.ts`. Anything that needs the size goes in `setup`. Canvases redraw right after every resize so a paint never shows the wiped canvas.
+
 ### UI
 
-- **`createSimLayout`** (`components/sim-layout.ts`): Builds the nav bar and canvas container, returns the canvas
+- **`createSimLayout`** (`components/sim-layout.ts`): Builds the nav bar and canvas container, returns `{ canvas, addControls }`
+- **Fullscreen**: The canvas box switches to fixed/full-viewport in one step (one canvas resize), and a clip-path + transform animation shows the transition; on exit the animation runs first and the box moves back afterwards. Anchored at the top-left, matching how sims keep positions on resize
 - **Controls** (`components/controls.ts`): Icon buttons, toggles, toggle groups, and a color picker built on the native popover API
 - **Lucide**: Icons via the vanilla `lucide` package (`createElement(Icon)`)
 
@@ -55,8 +58,8 @@ When adding new simulations:
 
 1. Create simulation logic in `lib/sims/[name].ts`
 2. Add `app/[name]/index.html` (copy an existing one, change the title) and `app/[name]/main.ts`
-3. In `main.ts`, call `createSimLayout`, then `createAnimatedCanvas` (free-form) or `createAnimatedGridCanvas` (grid-based)
-4. Follow existing patterns for state (module-level variables) and input (`canvas.addEventListener`)
+3. In `main.ts`, call `createSimLayout`, define `setup`/`update`/`draw`, pass them to `createAnimatedCanvas` (free-form) or `createAnimatedGridCanvas` (grid-based), then `addControls` and input handlers, so the file reads top to bottom
+4. Follow existing patterns for state (module-level variables) and input (`canvas.addEventListener`); derived structures like a quadtree can be rebuilt from state in `draw` rather than kept in sync on resize
 5. Add navigation link to `app/index.html`
 
 The codebase emphasizes performance, type safety, and educational clarity in simulation implementations.

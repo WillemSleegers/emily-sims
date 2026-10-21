@@ -18,7 +18,7 @@ type Cell = {
 
 const cells: Cell[] = []
 
-const canvas = createSimLayout({ title: "Grid Test", fullscreen: true, showFPS: true })
+const { canvas } = createSimLayout({ title: "Grid Test", fullscreen: true, showFPS: true })
 
 // Each tick, every cell falls one row until it reaches the bottom
 const update = (_deltaTime: number, gridInfo: GridInfo) => {
@@ -27,13 +27,25 @@ const update = (_deltaTime: number, gridInfo: GridInfo) => {
   })
 }
 
+// Drop cells that no longer fit when the grid shrinks
+const resize = ({ rows, cols }: GridInfo) => {
+  const fitting = cells.filter((cell) => cell.row < rows && cell.col < cols)
+  cells.splice(0, cells.length, ...fitting)
+}
+
 const draw = (ctx: CanvasRenderingContext2D, gridInfo: GridInfo) => {
   ctx.clearRect(0, 0, gridInfo.canvasWidth, gridInfo.canvasHeight)
   drawGridLines(ctx, gridInfo)
   cells.forEach((cell) => drawCell(ctx, gridInfo, cell.row, cell.col))
 }
 
-const { grid, redraw } = createAnimatedGridCanvas(canvas, CELL_SIZE, update, draw, { fps: FPS })
+const { grid, redraw } = createAnimatedGridCanvas(canvas, {
+  cellSize: CELL_SIZE,
+  fps: FPS,
+  resize,
+  update,
+  draw,
+})
 
 // Click to drop a cell into the clicked square
 canvas.addEventListener("mousedown", (event) => {

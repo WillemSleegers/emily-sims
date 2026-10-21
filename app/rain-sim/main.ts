@@ -20,12 +20,16 @@ const raindrops: Raindrop[] = []
 // Where extra drops pour from while the pointer is held down, otherwise null
 let pourPosition: Vector2D | null = null
 
-const canvas = createSimLayout({
-  title: "Rain",
-  fullscreen: true,
-  showFPS: true,
-  controls: [createColorPicker(color, (newColor) => (color = newColor))],
-})
+const { canvas, addControls } = createSimLayout({ title: "Rain", fullscreen: true, showFPS: true })
+
+// Seed an initial population so it's raining as soon as the page loads.
+// Drops wrap from the bottom back to the top, so the rain never stops.
+const setup = (size: CanvasSize) => {
+  for (let i = 0; i < INITIAL_DROPS; i++) {
+    const position = createVector(randomNumber(0, size.width), randomNumber(0, size.height))
+    raindrops.push(createRaindrop(position, GRAVITY, color))
+  }
+}
 
 const update = (deltaTime: number, size: CanvasSize) => {
   // Spawn an extra drop at the pointer each tick while held. Each drop gets
@@ -48,14 +52,9 @@ const draw = (ctx: CanvasRenderingContext2D, size: CanvasSize) => {
   raindrops.forEach((raindrop) => drawRaindrop(ctx, raindrop))
 }
 
-const { size } = createAnimatedCanvas(canvas, update, draw)
+createAnimatedCanvas(canvas, { setup, update, draw })
 
-// Seed an initial population so it's raining as soon as the page loads.
-// Drops wrap from the bottom back to the top, so the rain never stops.
-for (let i = 0; i < INITIAL_DROPS; i++) {
-  const position = createVector(randomNumber(0, size.width), randomNumber(0, size.height))
-  raindrops.push(createRaindrop(position, GRAVITY, color))
-}
+addControls(createColorPicker(color, (newColor) => (color = newColor)))
 
 // Pointer events handle mouse and touch in one path. Pointer capture keeps
 // move/up events coming even if the pointer leaves the canvas while held.

@@ -76,6 +76,11 @@ type ResponsiveCanvasOptions = {
  * Keeps a canvas sized to fill its parent element. The returned `size` is
  * updated in place on every resize, so reading `size.width` always gives the
  * current value.
+ *
+ * The first sizing happens when the ResizeObserver reports the parent's
+ * initial size, which is after the page's script has finished running but
+ * before anything is painted. Until then `size` is 0×0, so code that needs
+ * the size belongs in `onResize` (or a sim's `setup`), not at the top level.
  */
 export const createResponsiveCanvas = (
   canvas: HTMLCanvasElement,
@@ -105,37 +110,52 @@ export const createResponsiveCanvas = (
   }
 
   // Observing the parent (rather than listening for window resizes) also
-  // catches layout changes inside the page, like the nav bar hiding when
-  // entering fullscreen
+  // catches layout changes inside the page, like the canvas box expanding
+  // to fill the screen in fullscreen
   new ResizeObserver(handleResize).observe(parent)
-  handleResize()
 
   return { ctx, size }
 }
 
+type AnimatedCanvasOptions = {
+  // Runs once, as soon as the canvas has a size and before the first draw.
+  // The place to create the sim's starting state, like p5.js's setup().
+  setup?: (size: CanvasSize) => void
+  // Advances the sim by `deltaTime` milliseconds, once per frame
+  update: (deltaTime: number, size: CanvasSize) => void
+  // Renders the sim, once per frame after update, and after every resize
+  draw: (ctx: CanvasRenderingContext2D, size: CanvasSize) => void
+}
+
 /**
- * A responsive canvas plus an animation loop: every frame, `onUpdate`
- * advances the sim by `deltaTime` milliseconds, then `onDraw` renders it.
+ * A responsive canvas plus an animation loop: `setup` once, then every
+ * frame `update` followed by `draw`.
  */
 export const createAnimatedCanvas = (
   canvas: HTMLCanvasElement,
-  onUpdate: (deltaTime: number, size: CanvasSize) => void,
-  onDraw: (ctx: CanvasRenderingContext2D, size: CanvasSize) => void,
+  { setup, update, draw }: AnimatedCanvasOptions,
 ) => {
+  let isSetUp = false
+
   const { ctx, size } = createResponsiveCanvas(canvas, {
-    // Resizing wipes the canvas, and resizes happen after this frame's draw
-    // but before the browser paints. Redraw right away (without advancing
-    // the sim) so that paint doesn't show an empty canvas.
-    onResize: (ctx, size) => onDraw(ctx, size),
+    onResize: (ctx, size) => {
+      if (!isSetUp) {
+        setup?.(size)
+        isSetUp = true
+      }
+      // Resizing wipes the canvas, and resizes happen after this frame's
+      // draw but before the browser paints. Redraw right away (without
+      // advancing the sim) so that paint doesn't show an empty canvas.
+      draw(ctx, size)
+    },
   })
 
   startAnimationLoop((deltaTime) => {
-    // Nothing to simulate or draw while the canvas has no area (e.g. hidden)
-    if (size.width === 0 || size.height === 0) return
+    // Nothing to simulate or draw until set up, or while the canvas has no
+    // area (e.g. hidden)
+    if (!isSetUp || size.width === 0 || size.height === 0) return
 
-    onUpdate(deltaTime, size)
-    onDraw(ctx, size)
+    update(deltaTime, size)
+    draw(ctx, size)
   })
-
-  return { ctx, size }
 }

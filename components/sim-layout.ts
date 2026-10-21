@@ -12,7 +12,6 @@ import { createFPSCounter } from "@/components/fps-counter"
 
 type SimLayoutOptions = {
   title: string
-  controls?: HTMLElement[]
   fullscreen?: boolean
   showFPS?: boolean
   // Drop the border around the canvas. Useful for grid-based sims where a
@@ -68,7 +67,8 @@ const fullViewport = {
 /**
  * Builds the page shared by every sim: a nav bar (back link, title, controls,
  * FPS, theme and fullscreen buttons) above a canvas that fills the remaining
- * space. Returns the canvas for the sim to draw on.
+ * space. Returns the canvas for the sim to draw on, and `addControls` for
+ * putting the sim's own buttons in the nav bar once they're ready.
  *
  * Fullscreen resizes the canvas exactly once, then animates how much of it
  * is visible:
@@ -85,7 +85,6 @@ const fullViewport = {
  */
 export const createSimLayout = ({
   title,
-  controls = [],
   fullscreen = false,
   showFPS = false,
   borderless = false,
@@ -119,11 +118,16 @@ export const createSimLayout = ({
 
   const layout = document.getElementById("layout")!
 
-  // Sim-specific controls and the FPS counter go before the theme button
   const themeToggle = document.getElementById("theme-toggle")!
-  themeToggle.before(...controls)
-  if (showFPS) themeToggle.before(createFPSCounter())
   themeToggle.addEventListener("click", toggleTheme)
+
+  // The nav ends with: sim controls, FPS counter, theme and fullscreen
+  // buttons. Sim controls are inserted just before whichever of the FPS
+  // counter or theme button comes first.
+  const fpsCounter = showFPS ? createFPSCounter() : null
+  if (fpsCounter) themeToggle.before(fpsCounter)
+  const controlsEnd = fpsCounter ?? themeToggle
+  const addControls = (...controls: HTMLElement[]) => controlsEnd.before(...controls)
 
   if (fullscreen) {
     const slot = document.getElementById("canvas-slot")!
@@ -174,5 +178,5 @@ export const createSimLayout = ({
     })
   }
 
-  return layout.querySelector("canvas")!
+  return { canvas: layout.querySelector("canvas")!, addControls }
 }

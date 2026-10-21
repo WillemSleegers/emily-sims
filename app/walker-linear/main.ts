@@ -52,14 +52,10 @@ let hueRange: HueRange = "blueGreen"
 const toOptions = <T extends string>(presets: Record<T, { icon: IconNode; label: string }>) =>
   (Object.keys(presets) as T[]).map((value) => ({ ...presets[value], value }))
 
-const canvas = createSimLayout({
+const { canvas, addControls } = createSimLayout({
   title: "Walker (linear)",
   fullscreen: true,
   showFPS: true,
-  controls: [
-    createToggleGroup(toOptions(SPEEDS), speed, (value) => (speed = value)),
-    createToggleGroup(toOptions(HUE_RANGES), hueRange, (value) => (hueRange = value)),
-  ],
 })
 
 const update = (deltaTime: number, size: CanvasSize) => {
@@ -74,7 +70,12 @@ const draw = (ctx: CanvasRenderingContext2D, size: CanvasSize) => {
   walkers.forEach((walker) => drawWalker(ctx, walker))
 }
 
-createAnimatedCanvas(canvas, update, draw)
+createAnimatedCanvas(canvas, { update, draw })
+
+addControls(
+  createToggleGroup(toOptions(SPEEDS), speed, (value) => (speed = value)),
+  createToggleGroup(toOptions(HUE_RANGES), hueRange, (value) => (hueRange = value)),
+)
 
 // Click to add a walker with the selected speed and a hue from the selected range
 canvas.addEventListener("mousedown", (event) => {

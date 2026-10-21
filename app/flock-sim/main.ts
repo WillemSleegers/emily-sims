@@ -40,16 +40,23 @@ const SEPARATION_RADIUS = 30
 const flock: Boid[] = []
 let showPerception = false
 
-const canvas = createSimLayout({
+const { canvas, addControls } = createSimLayout({
   title: "Flock",
   fullscreen: true,
   showFPS: true,
-  controls: [
-    createIconToggle(Eye, "Show perception radius", showPerception, (pressed) => {
-      showPerception = pressed
-    }),
-  ],
 })
+
+// Scatter the flock across the canvas, heading in random directions
+const setup = (size: CanvasSize) => {
+  for (let i = 0; i < BOIDS; i++) {
+    const position = createVector(
+      randomNumber(0, size.width),
+      randomNumber(0, size.height),
+    )
+    const velocity = createVectorFromAngle(randomNumber(0, 360), MAX_SPEED)
+    flock.push(createBoid(position, velocity))
+  }
+}
 
 const update = (deltaTime: number, size: CanvasSize) => {
   const flockCopy = [...flock]
@@ -82,15 +89,10 @@ const draw = (ctx: CanvasRenderingContext2D, size: CanvasSize) => {
   })
 }
 
-const { size } = createAnimatedCanvas(canvas, update, draw)
+createAnimatedCanvas(canvas, { setup, update, draw })
 
-// The canvas is sized as soon as it's created, so the flock can be scattered
-// across it right away. The first frame runs after this, on the next repaint.
-for (let i = 0; i < BOIDS; i++) {
-  const position = createVector(
-    randomNumber(0, size.width),
-    randomNumber(0, size.height),
-  )
-  const velocity = createVectorFromAngle(randomNumber(0, 360), MAX_SPEED)
-  flock.push(createBoid(position, velocity))
-}
+addControls(
+  createIconToggle(Eye, "Show perception radius", showPerception, (pressed) => {
+    showPerception = pressed
+  }),
+)

@@ -24,7 +24,16 @@ const MAX_FOOD = 10
 const foragers: Forager[] = []
 const foods: Food[] = []
 
-const canvas = createSimLayout({ title: "Forage", fullscreen: true, showFPS: true })
+const { canvas } = createSimLayout({ title: "Forage", fullscreen: true, showFPS: true })
+
+// Seed the world: one forager in the middle and a handful of food items
+// scattered around
+const setup = (size: CanvasSize) => {
+  foragers.push(createForager(createVector(size.width / 2, size.height / 2)))
+  for (let i = 0; i < 3; i++) {
+    foods.push(spawnRandomFood(size.width, size.height))
+  }
+}
 
 const update = (deltaTime: number, size: CanvasSize) => {
   // Convert from milliseconds to seconds so all speeds and rates are
@@ -51,14 +60,7 @@ const draw = (ctx: CanvasRenderingContext2D, size: CanvasSize) => {
   foragers.forEach((forager) => drawForager(ctx, forager))
 }
 
-const { size } = createAnimatedCanvas(canvas, update, draw)
-
-// Seed the world: one forager in the middle and a handful of food items
-// scattered around
-foragers.push(createForager(createVector(size.width / 2, size.height / 2)))
-for (let i = 0; i < 3; i++) {
-  foods.push(spawnRandomFood(size.width, size.height))
-}
+createAnimatedCanvas(canvas, { setup, update, draw })
 
 // Left click adds a forager, right click drops a food item
 canvas.addEventListener("mousedown", (event) => {

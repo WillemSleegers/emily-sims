@@ -15,7 +15,18 @@ const SPEED = 125 // px/s
 
 const boids: Boid[] = []
 
-const canvas = createSimLayout({ title: "Boid", fullscreen: true, showFPS: true })
+const { canvas } = createSimLayout({ title: "Boid", fullscreen: true, showFPS: true })
+
+// Add a boid heading in a random direction
+const addBoid = (position: Vector2D) => {
+  const velocity = createVectorFromAngle(randomNumber(0, 360), SPEED)
+  boids.push(createBoid(position, velocity))
+}
+
+// Start with one boid somewhere on the canvas
+const setup = (size: CanvasSize) => {
+  addBoid(createVector(randomNumber(0, size.width), randomNumber(0, size.height)))
+}
 
 const update = (deltaTime: number, size: CanvasSize) => {
   boids.forEach((boid) => {
@@ -29,16 +40,7 @@ const draw = (ctx: CanvasRenderingContext2D, size: CanvasSize) => {
   boids.forEach((boid) => drawBoid(ctx, boid))
 }
 
-const { size } = createAnimatedCanvas(canvas, update, draw)
-
-// Add a boid heading in a random direction
-const addBoid = (position: Vector2D) => {
-  const velocity = createVectorFromAngle(randomNumber(0, 360), SPEED)
-  boids.push(createBoid(position, velocity))
-}
-
-// Start with one boid somewhere on the canvas
-addBoid(createVector(randomNumber(0, size.width), randomNumber(0, size.height)))
+createAnimatedCanvas(canvas, { setup, update, draw })
 
 // Click anywhere to add another
 canvas.addEventListener("mousedown", (event) => {

@@ -24,29 +24,23 @@ let isPlaying = false
 // initial cell's state). null means not dragging.
 let paintMode: boolean | null = null
 
-// The buttons' click handlers are arrow functions so they can call
-// setPlaying and reset, which are defined further down once the grid exists
-const playButton = createIconButton(Play, "Play", () => setPlaying(!isPlaying))
-const resetButton = createIconButton(RotateCcw, "Reset", () => reset())
-
-const canvas = createSimLayout({
+const { canvas, addControls } = createSimLayout({
   title: "Game of Life",
   fullscreen: true,
   showFPS: true,
   borderless: true,
-  controls: [playButton, resetButton],
 })
 
-// Fit the board to the grid whenever its size changes. The first time,
-// start with a random pattern; after that, keep the existing pattern (e.g.
-// when entering fullscreen), with new space on the right and bottom dead.
-const fitToGrid = ({ rows, cols }: GridInfo) => {
-  if (cells.length === 0) {
-    cells = createLifeGrid(rows, cols)
-    randomFillLife(cells)
-  } else {
-    cells = resizeLifeGrid(cells, rows, cols)
-  }
+// Fill the whole grid with a fresh random pattern
+const randomize = ({ rows, cols }: GridInfo) => {
+  cells = createLifeGrid(rows, cols)
+  randomFillLife(cells)
+}
+
+// Keep the existing pattern when the grid changes size (e.g. entering
+// fullscreen); new space on the right and bottom starts dead
+const resize = ({ rows, cols }: GridInfo) => {
+  cells = resizeLifeGrid(cells, rows, cols)
 }
 
 const update = () => {
@@ -57,13 +51,19 @@ const draw = (ctx: CanvasRenderingContext2D, gridInfo: GridInfo) => {
   drawLifeGrid(ctx, cells, gridInfo.cellSize)
 }
 
-const { grid, redraw } = createAnimatedGridCanvas(canvas, CELL_SIZE, update, draw, {
+const { grid, redraw } = createAnimatedGridCanvas(canvas, {
+  cellSize: CELL_SIZE,
   fps: FPS,
-  onResize: fitToGrid,
+  setup: randomize,
+  resize,
+  update,
+  draw,
 })
 
 // The play button's icon and label show what clicking it will do. Every
-// change to isPlaying goes through here so the button always matches.
+// change to isPlaying goes through setPlaying so the button always matches.
+const playButton = createIconButton(Play, "Play", () => setPlaying(!isPlaying))
+
 const setPlaying = (playing: boolean) => {
   isPlaying = playing
   const label = playing ? "Pause" : "Play"
@@ -73,10 +73,11 @@ const setPlaying = (playing: boolean) => {
 }
 
 const reset = () => {
-  cells = createLifeGrid(grid.rows, grid.cols)
-  randomFillLife(cells)
+  randomize(grid)
   redraw()
 }
+
+addControls(playButton, createIconButton(RotateCcw, "Reset", reset))
 
 // Press a cell to flip it, then drag to paint more cells the same way.
 // Pausing on press stops painted cells from being killed by the next step.

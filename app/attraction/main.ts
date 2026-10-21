@@ -17,7 +17,7 @@ const CIRCLE_COLOR = "#00a63e"
 
 const circles: Circle[] = []
 
-const canvas = createSimLayout({ title: "Attraction", fullscreen: true, showFPS: true })
+const { canvas } = createSimLayout({ title: "Attraction", fullscreen: true, showFPS: true })
 
 // Pull the circles towards each other and have them bounce off the edges
 const update = (deltaTime: number, size: CanvasSize) => {
@@ -33,7 +33,7 @@ const draw = (ctx: CanvasRenderingContext2D, size: CanvasSize) => {
   circles.forEach((circle) => drawCircle(ctx, circle))
 }
 
-createAnimatedCanvas(canvas, update, draw)
+createAnimatedCanvas(canvas, { update, draw })
 
 // Click to add a circle heading in a random direction
 canvas.addEventListener("click", (event) => {

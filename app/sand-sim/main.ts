@@ -21,21 +21,21 @@ let sand: SandGrid = []
 // The cell sand pours into while the pointer is held down, otherwise null
 let pourCell: { row: number; col: number } | null = null
 
-const canvas = createSimLayout({
+const { canvas, addControls } = createSimLayout({
   title: "Sand",
   fullscreen: true,
   showFPS: true,
   borderless: true,
-  controls: [
-    createColorPicker(color, (newColor) => (color = newColor)),
-    // Arrow function so it can call clear, defined once the grid exists
-    createIconButton(X, "Clear", () => clear()),
-  ],
 })
+
+// Start with an empty grid
+const setup = ({ rows, cols }: GridInfo) => {
+  sand = createSandGrid(rows, cols)
+}
 
 // Fit the sand to the grid whenever its size changes. Existing particles
 // stay in place (anchored top-left); new space is empty.
-const fitToGrid = ({ rows, cols }: GridInfo) => {
+const resize = ({ rows, cols }: GridInfo) => {
   sand = resizeSandGrid(sand, rows, cols)
 }
 
@@ -49,15 +49,24 @@ const draw = (ctx: CanvasRenderingContext2D, gridInfo: GridInfo) => {
   drawSandGrid(ctx, sand, gridInfo.cellSize)
 }
 
-const { grid, redraw } = createAnimatedGridCanvas(canvas, CELL_SIZE, update, draw, {
+const { grid, redraw } = createAnimatedGridCanvas(canvas, {
+  cellSize: CELL_SIZE,
   fps: FPS,
-  onResize: fitToGrid,
+  setup,
+  resize,
+  update,
+  draw,
 })
 
 const clear = () => {
-  sand = createSandGrid(grid.rows, grid.cols)
+  setup(grid)
   redraw()
 }
+
+addControls(
+  createColorPicker(color, (newColor) => (color = newColor)),
+  createIconButton(X, "Clear", clear),
+)
 
 // Pointer events handle mouse and touch in one path. Pointer capture keeps
 // move/up events coming even if the pointer leaves the canvas while held.

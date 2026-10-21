@@ -73,10 +73,14 @@ export const updateWalkerMovement = (
   canvasHeight: number
 ): void => {
   if (walker.bounce) {
+    // Only bounce off a wall while moving towards it. A walker that ends up
+    // past an edge (e.g. after the canvas shrinks) then turns around once
+    // and heads back in, instead of flipping direction every frame.
+
     // Handle horizontal edges (left/right walls)
     if (
-      walker.position.x <= walker.radius ||
-      walker.position.x >= canvasWidth - walker.radius
+      (walker.position.x <= walker.radius && walker.velocity.x < 0) ||
+      (walker.position.x >= canvasWidth - walker.radius && walker.velocity.x > 0)
     ) {
       walker.direction = 180 - walker.direction
       walker.velocity = createVectorFromAngle(walker.direction, walker.speed)
@@ -84,8 +88,8 @@ export const updateWalkerMovement = (
 
     // Handle vertical edges (top/bottom walls)
     if (
-      walker.position.y <= walker.radius ||
-      walker.position.y >= canvasHeight - walker.radius
+      (walker.position.y <= walker.radius && walker.velocity.y < 0) ||
+      (walker.position.y >= canvasHeight - walker.radius && walker.velocity.y > 0)
     ) {
       walker.direction = 360 - walker.direction
       walker.velocity = createVectorFromAngle(walker.direction, walker.speed)

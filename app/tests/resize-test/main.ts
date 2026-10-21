@@ -12,7 +12,7 @@ const drawDimensions = (ctx: CanvasRenderingContext2D, size: CanvasSize) => {
   ctx.fillText(`${size.width} × ${size.height}`, size.width / 2, size.height / 2)
 }
 
-const canvas = createSimLayout({ title: "Resize Test", fullscreen: true })
+const { canvas } = createSimLayout({ title: "Resize Test", fullscreen: true })
 
 // No animation loop: the canvas only redraws when it's resized
 createResponsiveCanvas(canvas, { onResize: drawDimensions })

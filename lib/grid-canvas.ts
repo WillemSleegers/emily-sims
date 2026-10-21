@@ -13,26 +13,32 @@ export type GridInfo = {
 }
 
 type GridCanvasOptions = {
+  // Width and height of each cell, in pixels
+  cellSize: number
   // Ticks per second (default 10)
   fps?: number
-  // Called whenever the number of rows or columns changes, including once
-  // at creation, before the grid is redrawn. Sims use it to fit their cell
-  // arrays to the new grid, so a draw never sees mismatched dimensions.
-  onResize?: (grid: GridInfo) => void
+  // Runs once, as soon as the grid has rows and columns and before the
+  // first draw. The place to create the sim's starting cells.
+  setup?: (grid: GridInfo) => void
+  // Runs whenever the number of rows or columns changes after setup, before
+  // the grid is redrawn. Sims use it to fit their cell arrays to the new
+  // grid, so a draw never sees mismatched dimensions.
+  resize?: (grid: GridInfo) => void
+  // Advances the sim by one tick; `deltaTime` is the milliseconds since the last
+  update: (deltaTime: number, grid: GridInfo) => void
+  // Renders the sim after each tick, after every resize, and on `redraw()`
+  draw: (ctx: CanvasRenderingContext2D, grid: GridInfo) => void
 }
 
 /**
- * A responsive canvas snapped to a grid of `cellSize` cells, plus a loop
- * that calls `onUpdate` then `onDraw` `fps` times per second. The returned
+ * A responsive canvas snapped to a grid of `cellSize` cells: `setup` once,
+ * then `update` followed by `draw` `fps` times per second. The returned
  * `grid` is updated in place on every resize. Call `redraw` to draw outside
  * the loop, e.g. right after a click changes some cells.
  */
 export const createAnimatedGridCanvas = (
   canvas: HTMLCanvasElement,
-  cellSize: number,
-  onUpdate: (deltaTime: number, grid: GridInfo) => void,
-  onDraw: (ctx: CanvasRenderingContext2D, grid: GridInfo) => void,
-  { fps = 10, onResize }: GridCanvasOptions = {},
+  { cellSize, fps = 10, setup, resize, update, draw }: GridCanvasOptions,
 ) => {
   const grid: GridInfo = {
     cellSize,
@@ -41,6 +47,7 @@ export const createAnimatedGridCanvas = (
     canvasWidth: 0,
     canvasHeight: 0,
   }
+  let isSetUp = false
 
   const { ctx } = createResponsiveCanvas(canvas, {
     // Snap the canvas to a whole number of cells so cells always fit
@@ -53,11 +60,16 @@ export const createAnimatedGridCanvas = (
       grid.canvasHeight = grid.rows * cellSize
       return { width: grid.canvasWidth, height: grid.canvasHeight }
     },
-    // Let the sim fit its cells first, then redraw right away so the canvas
-    // doesn't sit blank until the next tick
+    // The first time, set up; after that, let the sim fit its cells. Then
+    // redraw right away so the canvas doesn't sit blank until the next tick.
     onResize: (ctx) => {
-      onResize?.(grid)
-      onDraw(ctx, grid)
+      if (!isSetUp) {
+        setup?.(grid)
+        isSetUp = true
+      } else {
+        resize?.(grid)
+      }
+      draw(ctx, grid)
     },
   })
 
@@ -68,7 +80,7 @@ export const createAnimatedGridCanvas = (
   let accumulatedTime = 0
 
   startAnimationLoop((deltaTime) => {
-    if (grid.rows === 0 || grid.cols === 0) return
+    if (!isSetUp || grid.rows === 0 || grid.cols === 0) return
 
     accumulatedTime += deltaTime
     if (accumulatedTime < tickInterval) return
@@ -76,13 +88,13 @@ export const createAnimatedGridCanvas = (
     const tickTime = accumulatedTime
     accumulatedTime = 0
 
-    onUpdate(tickTime, grid)
-    onDraw(ctx, grid)
+    update(tickTime, grid)
+    draw(ctx, grid)
   })
 
-  const redraw = () => onDraw(ctx, grid)
+  const redraw = () => draw(ctx, grid)
 
-  return { ctx, grid, redraw }
+  return { grid, redraw }
 }
 
 // Convert a pointer event to the row/col under it, clamped to the grid

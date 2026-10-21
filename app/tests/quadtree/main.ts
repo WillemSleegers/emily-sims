@@ -21,7 +21,7 @@ const circles: Circle[] = []
 // The points are the sim's state. The quadtree is built from them on demand.
 const points: Vector2D[] = []
 
-const canvas = createSimLayout({ title: "Quadtree Test", fullscreen: true, showFPS: true })
+const { canvas } = createSimLayout({ title: "Quadtree Test", fullscreen: true, showFPS: true })
 
 // Build a quadtree covering the whole canvas and insert every point. A
 // boundary is a center point plus half its width and height. Rebuilding
@@ -54,7 +54,7 @@ const draw = (ctx: CanvasRenderingContext2D, size: CanvasSize) => {
   drawPoints(ctx, quadtree)
 }
 
-createAnimatedCanvas(canvas, update, draw)
+createAnimatedCanvas(canvas, { update, draw })
 
 // Click to add a point
 canvas.addEventListener("click", (event) => {
