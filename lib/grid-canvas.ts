@@ -1,0 +1,140 @@
+// Canvas setup for grid-based sims (sand, Game of Life). The canvas is
+// divided into square cells, and the sim advances in discrete ticks at a
+// fixed rate rather than on every display frame.
+
+import { createResponsiveCanvas, startAnimationLoop } from "@/lib/canvas"
+
+export type GridInfo = {
+  cellSize: number
+  rows: number
+  cols: number
+  canvasWidth: number
+  canvasHeight: number
+}
+
+type GridCanvasOptions = {
+  // Ticks per second (default 10)
+  fps?: number
+  // Called whenever the number of rows or columns changes, including once
+  // at creation, before the grid is redrawn. Sims use it to fit their cell
+  // arrays to the new grid, so a draw never sees mismatched dimensions.
+  onResize?: (grid: GridInfo) => void
+}
+
+/**
+ * A responsive canvas snapped to a grid of `cellSize` cells, plus a loop
+ * that calls `onUpdate` then `onDraw` `fps` times per second. The returned
+ * `grid` is updated in place on every resize. Call `redraw` to draw outside
+ * the loop, e.g. right after a click changes some cells.
+ */
+export const createAnimatedGridCanvas = (
+  canvas: HTMLCanvasElement,
+  cellSize: number,
+  onUpdate: (deltaTime: number, grid: GridInfo) => void,
+  onDraw: (ctx: CanvasRenderingContext2D, grid: GridInfo) => void,
+  { fps = 10, onResize }: GridCanvasOptions = {},
+) => {
+  const grid: GridInfo = {
+    cellSize,
+    rows: 0,
+    cols: 0,
+    canvasWidth: 0,
+    canvasHeight: 0,
+  }
+
+  const { ctx } = createResponsiveCanvas(canvas, {
+    // Snap the canvas to a whole number of cells so cells always fit
+    // exactly. Otherwise a partial cell at the right/bottom edge would need
+    // special handling in drawing and hit-testing code.
+    computeSize: (container) => {
+      grid.cols = Math.floor(container.width / cellSize)
+      grid.rows = Math.floor(container.height / cellSize)
+      grid.canvasWidth = grid.cols * cellSize
+      grid.canvasHeight = grid.rows * cellSize
+      return { width: grid.canvasWidth, height: grid.canvasHeight }
+    },
+    // Let the sim fit its cells first, then redraw right away so the canvas
+    // doesn't sit blank until the next tick
+    onResize: (ctx) => {
+      onResize?.(grid)
+      onDraw(ctx, grid)
+    },
+  })
+
+  // The loop runs at the display's refresh rate, but only ticks once enough
+  // time has built up to reach the target interval. This lets a sim evolve
+  // at, say, 10 steps per second regardless of a 60 or 120Hz display.
+  const tickInterval = 1000 / fps
+  let accumulatedTime = 0
+
+  startAnimationLoop((deltaTime) => {
+    if (grid.rows === 0 || grid.cols === 0) return
+
+    accumulatedTime += deltaTime
+    if (accumulatedTime < tickInterval) return
+
+    const tickTime = accumulatedTime
+    accumulatedTime = 0
+
+    onUpdate(tickTime, grid)
+    onDraw(ctx, grid)
+  })
+
+  const redraw = () => onDraw(ctx, grid)
+
+  return { ctx, grid, redraw }
+}
+
+// Convert a pointer event to the row/col under it, clamped to the grid
+export const getCellFromEvent = (grid: GridInfo, event: MouseEvent) => {
+  const row = Math.floor(event.offsetY / grid.cellSize)
+  const col = Math.floor(event.offsetX / grid.cellSize)
+
+  return {
+    row: Math.max(0, Math.min(row, grid.rows - 1)),
+    col: Math.max(0, Math.min(col, grid.cols - 1)),
+  }
+}
+
+// Draw lines along every cell boundary
+export const drawGridLines = (
+  ctx: CanvasRenderingContext2D,
+  grid: GridInfo,
+  strokeStyle = "white",
+  lineWidth = 1,
+) => {
+  const { cellSize, rows, cols, canvasWidth, canvasHeight } = grid
+
+  ctx.strokeStyle = strokeStyle
+  ctx.lineWidth = lineWidth
+
+  // Vertical lines at every column boundary
+  for (let i = 0; i <= cols; i++) {
+    const x = i * cellSize
+    ctx.beginPath()
+    ctx.moveTo(x, 0)
+    ctx.lineTo(x, canvasHeight)
+    ctx.stroke()
+  }
+
+  // Horizontal lines at every row boundary
+  for (let i = 0; i <= rows; i++) {
+    const y = i * cellSize
+    ctx.beginPath()
+    ctx.moveTo(0, y)
+    ctx.lineTo(canvasWidth, y)
+    ctx.stroke()
+  }
+}
+
+// Fill a single cell
+export const drawCell = (
+  ctx: CanvasRenderingContext2D,
+  grid: GridInfo,
+  row: number,
+  col: number,
+  fillStyle = "red",
+) => {
+  ctx.fillStyle = fillStyle
+  ctx.fillRect(col * grid.cellSize, row * grid.cellSize, grid.cellSize, grid.cellSize)
+}

@@ -7,6 +7,24 @@ export type LifeGrid = boolean[][]
 export const createLifeGrid = (rows: number, cols: number): LifeGrid =>
   Array.from({ length: rows }, () => Array.from({ length: cols }, () => false))
 
+// Resize the grid while preserving existing cells, anchored to the top-left.
+// Growing adds dead cells on the right and bottom; shrinking drops cells
+// that fall outside the new bounds.
+export const resizeLifeGrid = (
+  grid: LifeGrid,
+  newRows: number,
+  newCols: number,
+): LifeGrid => {
+  const oldRows = grid.length
+  const oldCols = grid[0]?.length ?? 0
+
+  return Array.from({ length: newRows }, (_, row) =>
+    Array.from({ length: newCols }, (_, col) =>
+      row < oldRows && col < oldCols ? grid[row][col] : false,
+    ),
+  )
+}
+
 // Fill the grid randomly. density is the probability each cell starts alive.
 export const randomFillLife = (grid: LifeGrid, density = 0.3) => {
   for (let row = 0; row < grid.length; row++) {

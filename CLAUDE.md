@@ -2,34 +2,39 @@
 
 ## Project Architecture
 
-This is a Next.js project featuring various simulation and game implementations built for educational purposes. The project follows a modular architecture with clear separation of concerns.
+This is a Vite + TypeScript project (no framework) featuring various simulation and game implementations built for educational purposes. Most of each page is a canvas, so the code works directly with the DOM and Canvas 2D API.
 
 ### Core Structure
 
-- **App Router**: Uses Next.js app directory structure with page-based routing
-- **Simulation Framework**: Custom hooks and utilities for canvas-based simulations
-- **Component Library**: Radix UI components with Tailwind CSS styling
+- **Multi-page app**: Vite's root is `app/`; every `app/**/index.html` is its own page (`app/flock-sim/index.html` is served at `/flock-sim/`)
+- **One script per page**: each page loads `main.ts` next to it, which runs once on page load and keeps sim state in plain module-level variables
+- **Styling**: Tailwind CSS v4, with shadcn/ui-inspired button classes defined in `app/globals.css`
 
 ### Key Directories
 
-- `app/`: Next.js app router pages - each simulation has its own route
+- `app/`: One folder per sim (`index.html` + `main.ts`), plus `globals.css` and the home page
 - `lib/sims/`: Simulation logic implementations (boids, sand, rain, etc.)
-- `hooks/`: Reusable React hooks for canvas management and animation
-- `lib/`: Utility functions for vectors, canvas operations, and common helpers
-- `components/`: Reusable UI components and simulation-specific components
+- `lib/`: Canvas setup and animation loop, plus utilities for vectors, colors, and common helpers
+- `components/`: Functions that build DOM for the shared UI (sim layout, controls, FPS counter)
+- `public/`: Static files served as-is, including `theme.js` (applies dark mode before first paint)
 
 ### Canvas & Animation System
 
-The project uses a sophisticated canvas management system:
+- **`createAnimatedCanvas`** (`lib/canvas.ts`): Main helper for free-form sims; calls update then draw every frame
+- **`createAnimatedGridCanvas`** (`lib/grid-canvas.ts`): Grid-based sims with a cell-snapped canvas and controllable FPS
+- **`createResponsiveCanvas`** (`lib/canvas.ts`): Handles responsive, high-DPI canvas sizing; the single source of truth for canvas size
+- **`startAnimationLoop`** (`lib/canvas.ts`): Core requestAnimationFrame loop used by the helpers above
 
-- **`useAnimatedGridCanvas`**: Main hook for grid-based simulations with controllable FPS
-- **`useResponsiveGridCanvas`**: Handles responsive canvas sizing with grid cell mapping
-- **`useAnimationLoop`**: Core animation loop hook used across all simulations
+### UI
+
+- **`createSimLayout`** (`components/sim-layout.ts`): Builds the nav bar and canvas container, returns the canvas
+- **Controls** (`components/controls.ts`): Icon buttons, toggles, toggle groups, and a color picker built on the native popover API
+- **Lucide**: Icons via the vanilla `lucide` package (`createElement(Icon)`)
 
 ### Simulation Types
 
-1. **Grid-based**: Sand simulation, Game of Life, Rain simulation
-2. **Vector-based**: Boid flocking, Walker patterns
+1. **Grid-based**: Sand simulation, Game of Life
+2. **Vector-based**: Boid flocking, Walker patterns, Rain, Attraction, Forage
 3. **Hybrid**: Some simulations combine grid and vector approaches
 
 ### Vector Math Library
@@ -40,12 +45,6 @@ Comprehensive 2D vector utilities in `lib/utils-vector.ts`:
 - Used extensively in boid flocking and movement simulations
 - All vector operations are pure functions
 
-### Styling & UI
-
-- **Tailwind CSS**: For styling with prose classes for content areas
-- **shadcn/ui**: Component library built on Radix UI primitives (New York style)
-- **Lucide React**: Icon library via shadcn/ui configuration
-
 ### TypeScript Configuration
 
 Strict TypeScript setup with proper type definitions for all simulation entities and vector operations.
@@ -55,10 +54,10 @@ Strict TypeScript setup with proper type definitions for all simulation entities
 When adding new simulations:
 
 1. Create simulation logic in `lib/sims/[name].ts`
-2. Add page component in `app/[name]/page.tsx`
-3. Use `useAnimatedGridCanvas` for grid-based or `useAnimatedCanvas` for free-form
-4. Follow existing patterns for state management and rendering
-5. Add navigation link to main page
+2. Add `app/[name]/index.html` (copy an existing one, change the title) and `app/[name]/main.ts`
+3. In `main.ts`, call `createSimLayout`, then `createAnimatedCanvas` (free-form) or `createAnimatedGridCanvas` (grid-based)
+4. Follow existing patterns for state (module-level variables) and input (`canvas.addEventListener`)
+5. Add navigation link to `app/index.html`
 
 The codebase emphasizes performance, type safety, and educational clarity in simulation implementations.
 
