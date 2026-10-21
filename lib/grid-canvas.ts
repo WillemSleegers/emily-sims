@@ -108,11 +108,12 @@ export const getCellFromEvent = (grid: GridInfo, event: MouseEvent) => {
   }
 }
 
-// Draw lines along every cell boundary
+// Draw lines along every cell boundary. The default mid gray is visible on
+// both light and dark backgrounds.
 export const drawGridLines = (
   ctx: CanvasRenderingContext2D,
   grid: GridInfo,
-  strokeStyle = "white",
+  strokeStyle = "#888888",
   lineWidth = 1,
 ) => {
   const { cellSize, rows, cols, canvasWidth, canvasHeight } = grid

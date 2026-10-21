@@ -206,8 +206,8 @@ export const drawQuadtree = (
 ): void => {
   const { x, y, width, height } = node.boundary
 
-  // Draw boundary
-  ctx.strokeStyle = "white"
+  // Draw boundary in mid gray, visible on light and dark backgrounds
+  ctx.strokeStyle = "#888888"
   ctx.lineWidth = 1
   ctx.strokeRect(x - width, y - height, width * 2, height * 2)
 
@@ -229,7 +229,7 @@ export const drawPoints = (
 ): void => {
   const allPoints = getAllPoints(node)
 
-  ctx.fillStyle = "white"
+  ctx.fillStyle = "#888888"
   allPoints.forEach((point) => {
     ctx.beginPath()
     ctx.arc(point.x, point.y, 4, 0, 2 * Math.PI)

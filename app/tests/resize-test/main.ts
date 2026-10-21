@@ -2,9 +2,10 @@ import { CanvasSize, createResponsiveCanvas } from "@/lib/canvas"
 
 import { createSimLayout } from "@/components/sim-layout"
 
-// Draw the canvas dimensions in the center
+// Draw the canvas dimensions in the center, in mid gray so they're visible
+// on both light and dark backgrounds
 const drawDimensions = (ctx: CanvasRenderingContext2D, size: CanvasSize) => {
-  ctx.fillStyle = "#ffffff"
+  ctx.fillStyle = "#888888"
   ctx.font = "24px monospace"
   ctx.textAlign = "center"
   ctx.textBaseline = "middle"

@@ -121,8 +121,9 @@ type AnimatedCanvasOptions = {
   // Runs once, as soon as the canvas has a size and before the first draw.
   // The place to create the sim's starting state, like p5.js's setup().
   setup?: (size: CanvasSize) => void
-  // Advances the sim by `deltaTime` milliseconds, once per frame
-  update: (deltaTime: number, size: CanvasSize) => void
+  // Advances the sim by `deltaTime` milliseconds, once per frame. Optional
+  // for canvases where nothing moves on its own.
+  update?: (deltaTime: number, size: CanvasSize) => void
   // Renders the sim, once per frame after update, and after every resize
   draw: (ctx: CanvasRenderingContext2D, size: CanvasSize) => void
 }
@@ -155,7 +156,7 @@ export const createAnimatedCanvas = (
     // area (e.g. hidden)
     if (!isSetUp || size.width === 0 || size.height === 0) return
 
-    update(deltaTime, size)
+    update?.(deltaTime, size)
     draw(ctx, size)
   })
 }

@@ -1,8 +1,3 @@
-import {
-  Circle,
-  handleCircleEdgeCollisions,
-  updateCirclePosition,
-} from "@/lib/sims/circle"
 import { createVector, Vector2D } from "@/lib/utils-vector"
 import {
   createBoundary,
@@ -17,7 +12,6 @@ import { createSimLayout } from "@/components/sim-layout"
 
 const CAPACITY = 1
 
-const circles: Circle[] = []
 // The points are the sim's state. The quadtree is built from them on demand.
 const points: Vector2D[] = []
 
@@ -39,14 +33,6 @@ const buildQuadtree = (size: CanvasSize) => {
   return quadtree
 }
 
-// Move the circles around and have them bounce off the edges
-const update = (deltaTime: number, size: CanvasSize) => {
-  circles.forEach((circle) => {
-    updateCirclePosition(circle, deltaTime)
-    handleCircleEdgeCollisions(circle, size.width, size.height)
-  })
-}
-
 const draw = (ctx: CanvasRenderingContext2D, size: CanvasSize) => {
   ctx.clearRect(0, 0, size.width, size.height)
   const quadtree = buildQuadtree(size)
@@ -54,7 +40,9 @@ const draw = (ctx: CanvasRenderingContext2D, size: CanvasSize) => {
   drawPoints(ctx, quadtree)
 }
 
-createAnimatedCanvas(canvas, { update, draw })
+// Nothing moves, so there's no update step: the quadtree just redraws each
+// frame from the current points
+createAnimatedCanvas(canvas, { draw })
 
 // Click to add a point
 canvas.addEventListener("click", (event) => {
