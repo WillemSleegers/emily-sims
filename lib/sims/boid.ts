@@ -20,7 +20,9 @@ export type Boid = {
   width: number
   length: number
   perception: number
-  fillColor: string
+  // Leave out to use the page's text color, which is visible in both light
+  // and dark mode
+  fillColor?: string
   strokeColor?: string
 }
 
@@ -31,7 +33,7 @@ export const createBoid = (
   width: number = 10,
   length: number = 15,
   perception: number = 60,
-  fillColor: string = "white",
+  fillColor?: string,
   strokeColor?: string
 ): Boid => ({
   position: position,
@@ -257,8 +259,10 @@ export const drawBoid = (ctx: CanvasRenderingContext2D, boid: Boid): void => {
   ctx.lineTo(baseRight.x, baseRight.y)
   ctx.closePath()
 
-  // Fill the boid
-  ctx.fillStyle = boid.fillColor || "black"
+  // Fill the boid. A canvas doesn't pick up CSS colors on its own, so look up
+  // the text color it inherits from the page. Doing this on every draw means
+  // the boid changes color as soon as the theme does.
+  ctx.fillStyle = boid.fillColor ?? getComputedStyle(ctx.canvas).color
   ctx.fill()
 
   // Optionally stroke the boid
