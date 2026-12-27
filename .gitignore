@@ -14,6 +14,3 @@
 
 # typescript
 *.tsbuildinfo
-
-# Next.js build output (the main branch still uses Next)
-/.next/
