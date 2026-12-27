@@ -25,7 +25,6 @@ const { canvas, addControls } = createSimLayout({
   title: "Sand",
   fullscreen: true,
   showFPS: true,
-  borderless: true,
 })
 
 // Start with an empty grid

@@ -14,9 +14,6 @@ type SimLayoutOptions = {
   title: string
   fullscreen?: boolean
   showFPS?: boolean
-  // Drop the border around the canvas. Useful for grid-based sims where a
-  // rounded frame doesn't fit the canvas's square pixel edges.
-  borderless?: boolean
 }
 
 // A lucide icon as SVG markup, for use inside HTML template strings
@@ -32,35 +29,40 @@ const toggleTheme = () => {
 
 const TRANSITION_MS = 300
 
-// The rectangle a box occupies inside its border, in viewport coordinates
+// The rectangle a box occupies inside its border, in viewport coordinates.
+// The border's inner edge curves less than its outer edge: its radius is
+// smaller by the border's thickness.
 const innerRect = (element: HTMLElement) => {
   const rect = element.getBoundingClientRect()
+  const outerRadius = parseFloat(getComputedStyle(element).borderTopLeftRadius)
   return {
     x: rect.x + element.clientLeft,
     y: rect.y + element.clientTop,
     width: element.clientWidth,
     height: element.clientHeight,
+    radius: outerRadius - element.clientLeft,
   }
 }
 
 /**
  * Keyframe that makes a full-viewport element look like it only covers
  * `rect`. clip-path trims the right and bottom so only a `rect`-sized piece
- * of its top-left corner shows (where the canvas origin is); translate then
- * moves that corner onto `rect`'s top-left. Neither property affects
- * layout, so animating them never resizes the canvas.
+ * of its top-left corner shows (where the canvas origin is), rounded to
+ * match `rect`'s corners; translate then moves that corner onto `rect`'s
+ * top-left. Neither property affects layout, so animating them never resizes
+ * the canvas.
  */
 const shrunkTo = (rect: ReturnType<typeof innerRect>) => {
   const right = document.documentElement.clientWidth - rect.width
   const bottom = document.documentElement.clientHeight - rect.height
   return {
-    clipPath: `inset(0px ${right}px ${bottom}px 0px)`,
+    clipPath: `inset(0px ${right}px ${bottom}px 0px round ${rect.radius}px)`,
     transform: `translate(${rect.x}px, ${rect.y}px)`,
   }
 }
 
 const fullViewport = {
-  clipPath: "inset(0px 0px 0px 0px)",
+  clipPath: "inset(0px 0px 0px 0px round 0px)",
   transform: "translate(0px, 0px)",
 }
 
@@ -69,6 +71,10 @@ const fullViewport = {
  * FPS, theme and fullscreen buttons) above a canvas that fills the remaining
  * space. Returns the canvas for the sim to draw on, and `addControls` for
  * putting the sim's own buttons in the nav bar once they're ready.
+ *
+ * The canvas is a square-cornered rectangle, so the slot around it hides
+ * whatever would stick out over its rounded border (overflow-hidden). In
+ * fullscreen the box is `fixed`, which the slot's overflow doesn't clip.
  *
  * Fullscreen resizes the canvas exactly once, then animates how much of it
  * is visible:
@@ -87,7 +93,6 @@ export const createSimLayout = ({
   title,
   fullscreen = false,
   showFPS = false,
-  borderless = false,
 }: SimLayoutOptions) => {
   document.body.innerHTML = `
     <div id="layout" class="group h-dvh flex flex-col p-4 gap-2">
@@ -106,7 +111,7 @@ export const createSimLayout = ({
         </div>
       </nav>
 
-      <div id="canvas-slot" class="min-h-0 grow ${borderless ? "" : "border border-foreground rounded"}">
+      <div id="canvas-slot" class="min-h-0 grow overflow-hidden rounded border border-foreground">
         <div id="canvas-box" class="size-full bg-background group-data-expanded:fixed group-data-expanded:inset-0 group-data-expanded:z-40">
           <canvas class="block touch-none select-none"></canvas>
         </div>
