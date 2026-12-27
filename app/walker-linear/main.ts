@@ -5,8 +5,8 @@ import {
   Flower2,
   Leaf,
   Rabbit,
+  RotateCcw,
   Turtle,
-  X,
   Zap,
   type IconNode,
 } from "lucide"
@@ -18,11 +18,14 @@ import {
   move,
   updateWalkerMovement,
 } from "@/lib/sims/walkers/walker-linear"
-import { createVector } from "@/lib/utils-vector"
+import { createVector, Vector2D } from "@/lib/utils-vector"
+import { randomNumber } from "@/lib/random/random"
 import { CanvasSize, createAnimatedCanvas } from "@/lib/canvas"
 
 import { createSimLayout } from "@/components/sim-layout"
 import { createIconButton, createToggleGroup } from "@/components/controls"
+
+const INITIAL_WALKERS = 3
 
 // Speed presets
 const SPEEDS = {
@@ -59,6 +62,18 @@ const { canvas, addControls } = createSimLayout({
   showFPS: true,
 })
 
+// Add a walker with the selected speed and a hue from the selected range
+const addWalker = (position: Vector2D) => {
+  walkers.push(createWalker(position, SPEEDS[speed].pxPerSecond, 5, 40, true, randomHueIn(hueRange)))
+}
+
+// Start with a few walkers in random places
+const setup = (size: CanvasSize) => {
+  for (let i = 0; i < INITIAL_WALKERS; i++) {
+    addWalker(createVector(randomNumber(0, size.width), randomNumber(0, size.height)))
+  }
+}
+
 const update = (deltaTime: number, size: CanvasSize) => {
   walkers.forEach((walker) => {
     updateWalkerMovement(walker, size.width, size.height)
@@ -71,21 +86,23 @@ const draw = (ctx: CanvasRenderingContext2D, size: CanvasSize) => {
   walkers.forEach((walker) => drawWalker(ctx, walker))
 }
 
-createAnimatedCanvas(canvas, { update, draw })
+const { size } = createAnimatedCanvas(canvas, { setup, update, draw })
 
-const clear = () => {
+// Remove every walker and start over with a few new ones, using the selected
+// speed and hue range
+const reset = () => {
   walkers.length = 0
+  setup(size)
 }
 
 addControls(
   createToggleGroup(toOptions(SPEEDS), speed, (value) => (speed = value)),
   createToggleGroup(toOptions(HUE_RANGES), hueRange, (value) => (hueRange = value)),
-  createIconButton(X, "Clear", clear),
+  createIconButton(RotateCcw, "Reset", reset),
 )
 
-// Click to add a walker with the selected speed and a hue from the selected range
+// Click anywhere to add another
 canvas.addEventListener("pointerdown", (event) => {
   if (event.button !== 0) return
-  const position = createVector(event.offsetX, event.offsetY)
-  walkers.push(createWalker(position, SPEEDS[speed].pxPerSecond, 5, 40, true, randomHueIn(hueRange)))
+  addWalker(createVector(event.offsetX, event.offsetY))
 })

@@ -1,4 +1,4 @@
-import { X } from "lucide"
+import { RotateCcw } from "lucide"
 
 import {
   Circle,
@@ -8,7 +8,7 @@ import {
   handleCircleEdgeCollisions,
   updateCirclePosition,
 } from "@/lib/sims/circle"
-import { createVector, createVectorFromAngle } from "@/lib/utils-vector"
+import { createVector, createVectorFromAngle, Vector2D } from "@/lib/utils-vector"
 import { randomNumber } from "@/lib/random/random"
 import { CanvasSize, createAnimatedCanvas } from "@/lib/canvas"
 
@@ -17,6 +17,7 @@ import { createIconButton } from "@/components/controls"
 
 const CIRCLE_SPEED = 50
 const CIRCLE_COLOR = "#00a63e"
+const INITIAL_CIRCLES = 3
 
 const circles: Circle[] = []
 
@@ -25,6 +26,19 @@ const { canvas, addControls } = createSimLayout({
   fullscreen: true,
   showFPS: true,
 })
+
+// Add a circle heading in a random direction
+const addCircle = (position: Vector2D) => {
+  const velocity = createVectorFromAngle(randomNumber(0, 360), CIRCLE_SPEED)
+  circles.push(createCircle(position, velocity, CIRCLE_COLOR))
+}
+
+// Start with a few circles in random places, so there's something to attract
+const setup = (size: CanvasSize) => {
+  for (let i = 0; i < INITIAL_CIRCLES; i++) {
+    addCircle(createVector(randomNumber(0, size.width), randomNumber(0, size.height)))
+  }
+}
 
 // Pull the circles towards each other and have them bounce off the edges
 const update = (deltaTime: number, size: CanvasSize) => {
@@ -40,18 +54,18 @@ const draw = (ctx: CanvasRenderingContext2D, size: CanvasSize) => {
   circles.forEach((circle) => drawCircle(ctx, circle))
 }
 
-createAnimatedCanvas(canvas, { update, draw })
+const { size } = createAnimatedCanvas(canvas, { setup, update, draw })
 
-const clear = () => {
+// Remove every circle and start over with a few new ones
+const reset = () => {
   circles.length = 0
+  setup(size)
 }
 
-addControls(createIconButton(X, "Clear", clear))
+addControls(createIconButton(RotateCcw, "Reset", reset))
 
-// Click to add a circle heading in a random direction
+// Click anywhere to add another
 canvas.addEventListener("pointerdown", (event) => {
   if (event.button !== 0) return
-  const position = createVector(event.offsetX, event.offsetY)
-  const velocity = createVectorFromAngle(randomNumber(0, 360), CIRCLE_SPEED)
-  circles.push(createCircle(position, velocity, CIRCLE_COLOR))
+  addCircle(createVector(event.offsetX, event.offsetY))
 })
