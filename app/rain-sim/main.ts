@@ -12,13 +12,19 @@ import { CanvasSize, createAnimatedCanvas } from "@/lib/canvas"
 import { createSimLayout } from "@/components/sim-layout"
 import { createColorPicker } from "@/components/controls"
 
-const GRAVITY = createVector(0, 9.8)
+// Gravity in px/s²: Earth's 9.8 m/s², at a scale of 60 pixels per meter
+const GRAVITY = createVector(0, 9.8 * 60)
 const INITIAL_DROPS = 80
+// Drops per second while the pointer is held down
+const POUR_RATE = 60
 
 let color = "#457b9d"
 const raindrops: Raindrop[] = []
 // Where extra drops pour from while the pointer is held down, otherwise null
 let pourPosition: Vector2D | null = null
+// How many drops are due to be poured. Builds up in fractions, because a
+// frame can last less than the time between two drops.
+let dropsDue = 0
 
 const { canvas, addControls } = createSimLayout({ title: "Rain", fullscreen: true, showFPS: true })
 
@@ -27,15 +33,19 @@ const { canvas, addControls } = createSimLayout({ title: "Rain", fullscreen: tru
 const setup = (size: CanvasSize) => {
   for (let i = 0; i < INITIAL_DROPS; i++) {
     const position = createVector(randomNumber(0, size.width), randomNumber(0, size.height))
-    raindrops.push(createRaindrop(position, GRAVITY, color))
+    raindrops.push(createRaindrop(position, createVector(0, 0), color))
   }
 }
 
 const update = (deltaTime: number, size: CanvasSize) => {
-  // Spawn an extra drop at the pointer each tick while held. Each drop gets
-  // its own copy of the position, because drops modify theirs in place.
+  // Spawn extra drops at the pointer while held. Each drop gets its own copy
+  // of the position, because drops modify theirs in place.
   if (pourPosition) {
-    raindrops.push(createRaindrop({ ...pourPosition }, GRAVITY, color))
+    dropsDue += POUR_RATE * (deltaTime / 1000)
+    while (dropsDue >= 1) {
+      raindrops.push(createRaindrop({ ...pourPosition }, createVector(0, 0), color))
+      dropsDue -= 1
+    }
   }
 
   raindrops.forEach((raindrop) => {

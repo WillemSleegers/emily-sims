@@ -25,14 +25,14 @@ const BOIDS = 50
 // becomes meaningless near zero).
 const MAX_SPEED = 100
 const MIN_SPEED = 50
-// Force magnitudes are how much each rule can change velocity per tick.
-// Kept small relative to MAX_SPEED (each at most ~5%) so momentum dominates
-// and direction changes are gradual. Separation is strongest so boids
-// reliably avoid collisions; coherence is the gentlest so the flock drifts
-// together rather than snapping inward.
-const ALIGNMENT_FORCE = 2.5
-const COHERENCE_FORCE = 1.5
-const SEPARATION_FORCE = 5
+// Force magnitudes in px/s²: how much each rule can change velocity per
+// second. Even the strongest needs a third of a second to add up to
+// MAX_SPEED, so momentum dominates and direction changes are gradual.
+// Separation is strongest so boids reliably avoid collisions; coherence is
+// the gentlest so the flock drifts together rather than snapping inward.
+const ALIGNMENT_FORCE = 150
+const COHERENCE_FORCE = 90
+const SEPARATION_FORCE = 300
 const SEPARATION_RADIUS = 30
 
 // Sim state is plain module-level variables: this script runs once per
@@ -61,7 +61,7 @@ const setup = (size: CanvasSize) => {
 const update = (deltaTime: number, size: CanvasSize) => {
   const flockCopy = [...flock]
   flock.forEach((boid) => {
-    const alignment = calculateAlignment(boid, flockCopy, ALIGNMENT_FORCE)
+    const alignment = calculateAlignment(boid, flockCopy, deltaTime, ALIGNMENT_FORCE)
     const cohesion = calculateCoherence(boid, flockCopy, COHERENCE_FORCE)
     const separation = calculateSeparation(
       boid,

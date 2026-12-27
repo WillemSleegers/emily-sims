@@ -35,5 +35,5 @@ Forces follow the same pattern as the book's `Mover`/`Vehicle`: `applyForce` add
 
 ## Deviations from the book
 
-- **Framerate-independent motion.** The book assumes a steady ~60fps and moves things by a fixed amount per frame. Here, speed is in pixels per second, and movement is scaled by `deltaTime` so a sim looks the same regardless of frame rate.
+- **Framerate-independent motion.** The book assumes a steady ~60fps and moves things by a fixed amount per frame. Here, speed is in pixels per second and forces are in pixels per second squared, and both are scaled by `deltaTime` so a sim looks the same regardless of frame rate.
 - **Each sim is a page with real UI controls**, not a standalone sketch. There's a shared layout and a small set of controls (icon buttons, toggle groups, a color picker) the book has no equivalent for.

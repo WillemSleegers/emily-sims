@@ -16,9 +16,14 @@ export type Walker = {
   direction: number
   hue: number
   tail: Vector2D[]
+  // Milliseconds since the last tail point was recorded
+  tailTimer: number
   maxTailLength: number
   bounce: boolean
 }
+
+// Milliseconds between tail points: 60 points per second, on any display
+const TAIL_INTERVAL = 1000 / 60
 
 /**
  * Creates a new walker with specified position and movement properties
@@ -47,6 +52,7 @@ export const createWalker = (
     speed: speed,
     radius: radius,
     tail: [position],
+    tailTimer: 0,
     maxTailLength: maxTailLength,
     bounce: bounce,
     hue: hue ?? randomNumber(60) + 180, // Use provided hue or default analogous palette
@@ -123,11 +129,19 @@ export const move = (walker: Walker, deltaTime: number): void => {
   const scaledVelocity = scaleVector(walker.velocity, deltaTime / 1000)
   walker.position = addVectors(walker.position, scaledVelocity)
 
-  // Add current position to tail history
-  walker.tail.push({ ...walker.position })
+  // Record a tail point for every interval that passed. Frames and intervals
+  // don't line up, so each point is due slightly before now. The walker moved
+  // in a straight line this frame, so stepping back along its velocity gives
+  // exactly where it was at that moment.
+  walker.tailTimer += deltaTime
+  while (walker.tailTimer >= TAIL_INTERVAL) {
+    walker.tailTimer -= TAIL_INTERVAL
+    const stepBack = scaleVector(walker.velocity, -walker.tailTimer / 1000)
+    walker.tail.push(addVectors(walker.position, stepBack))
+  }
 
   // Keep tail at maximum length by removing oldest positions
-  if (walker.tail.length > walker.maxTailLength) {
+  while (walker.tail.length > walker.maxTailLength) {
     walker.tail.shift() // remove first (oldest) element
   }
 }

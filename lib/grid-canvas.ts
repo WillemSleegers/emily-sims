@@ -24,7 +24,7 @@ type GridCanvasOptions = {
   // the grid is redrawn. Sims use it to fit their cell arrays to the new
   // grid, so a draw never sees mismatched dimensions.
   resize?: (grid: GridInfo) => void
-  // Advances the sim by one tick; `deltaTime` is the milliseconds since the last
+  // Advances the sim by one tick; `deltaTime` is a tick's length in milliseconds
   update: (deltaTime: number, grid: GridInfo) => void
   // Renders the sim after each tick, after every resize, and on `redraw()`
   draw: (ctx: CanvasRenderingContext2D, grid: GridInfo) => void
@@ -85,10 +85,13 @@ export const createAnimatedGridCanvas = (
     accumulatedTime += deltaTime
     if (accumulatedTime < tickInterval) return
 
-    const tickTime = accumulatedTime
-    accumulatedTime = 0
-
-    update(tickTime, grid)
+    // Run every tick that's due (more than one if the display is slower than
+    // `fps`). Subtracting the interval instead of resetting to 0 carries any
+    // leftover time over to the next tick, so the average rate stays exact.
+    while (accumulatedTime >= tickInterval) {
+      update(tickInterval, grid)
+      accumulatedTime -= tickInterval
+    }
     draw(ctx, grid)
   })
 

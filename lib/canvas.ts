@@ -22,7 +22,10 @@ export const startAnimationLoop = (callback: (deltaTime: number) => void) => {
       // Clamp to 100ms so returning to a backgrounded tab doesn't feed the
       // sim one enormous time step (which makes physics explode)
       const deltaTime = Math.min(timestamp - previousTimestamp, 100)
-      callback(deltaTime)
+      // Some browsers round timestamps, so two frames can report the same
+      // time. Nothing has to move then, and sims can safely divide by
+      // deltaTime.
+      if (deltaTime > 0) callback(deltaTime)
     }
 
     previousTimestamp = timestamp

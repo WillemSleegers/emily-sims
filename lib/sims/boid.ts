@@ -51,12 +51,14 @@ export const createBoid = (
  * Calculates alignment steering force - matches velocity with nearby boids
  * @param boid - The boid to calculate alignment for
  * @param boids - Array of all boids in the flock
- * @param maxForce - Maximum steering force strength (optional)
+ * @param deltaTime - Time elapsed since last frame, in milliseconds
+ * @param maxForce - Maximum steering force, in px/s² (optional)
  */
 export const calculateAlignment = (
   boid: Boid,
   boids: Boid[],
-  maxForce: number = 0.03
+  deltaTime: number,
+  maxForce: number = 2
 ): Vector2D => {
   let avgVelocity: Vector2D = { x: 0, y: 0 }
   let total = 0
@@ -76,8 +78,12 @@ export const calculateAlignment = (
     // Calculate average velocity
     avgVelocity = divideVector(avgVelocity, total)
 
-    // Create steering force toward average velocity
-    let steer = subtractVectors(avgVelocity, boid.velocity)
+    // Create the steering force that would close the whole gap to the average
+    // velocity within this frame. A force changes velocity by force * time,
+    // so that's the gap divided by the time. The limit below usually makes
+    // it more gradual; near the end, it stops the boid from overshooting.
+    const gap = subtractVectors(avgVelocity, boid.velocity)
+    let steer = divideVector(gap, deltaTime / 1000)
 
     // Limit to max force
     if (vectorMagnitude(steer) > maxForce) {
@@ -94,12 +100,12 @@ export const calculateAlignment = (
  * Calculates coherence steering force - moves boid toward center of nearby boids
  * @param boid - The boid to calculate coherence for
  * @param boids - Array of all boids in the flock
- * @param maxForce - Maximum steering force strength (optional)
+ * @param maxForce - Maximum steering force, in px/s² (optional)
  */
 export const calculateCoherence = (
   boid: Boid,
   boids: Boid[],
-  maxForce: number = 0.03
+  maxForce: number = 2
 ): Vector2D => {
   let centerOfMass: Vector2D = { x: 0, y: 0 }
   let total = 0
@@ -138,13 +144,13 @@ export const calculateCoherence = (
  * @param boid - The boid to calculate separation for
  * @param boids - Array of all boids in the flock
  * @param separationRadius - Distance at which separation kicks in (optional, defaults to perception/2)
- * @param maxForce - Maximum steering force strength (optional)
+ * @param maxForce - Maximum steering force, in px/s² (optional)
  */
 export const calculateSeparation = (
   boid: Boid,
   boids: Boid[],
   separationRadius?: number,
-  maxForce: number = 0.03
+  maxForce: number = 2
 ): Vector2D => {
   const sepRadius = separationRadius || boid.perception / 2
   let steer: Vector2D = { x: 0, y: 0 }
@@ -220,8 +226,11 @@ export const updateBoid = (
   minSpeed?: number,
   maxSpeed?: number
 ): void => {
-  // Fold this frame's accumulated forces into velocity, then clear
-  boid.velocity = addVectors(boid.velocity, boid.acceleration)
+  const dt = deltaTime / 1000 // Convert to seconds
+
+  // Fold this frame's accumulated forces into velocity, then clear. Forces
+  // are in px/s² (velocity change per second), so scale by the time passed.
+  boid.velocity = addVectors(boid.velocity, scaleVector(boid.acceleration, dt))
   boid.acceleration = createVector(0, 0)
 
   if (minSpeed !== undefined && maxSpeed !== undefined) {
@@ -231,8 +240,8 @@ export const updateBoid = (
   // Update angle to match velocity direction
   boid.angle = vectorToAngle(boid.velocity)
 
-  // Velocity is in px/s, so convert deltaTime to seconds before moving
-  const scaledVelocity = scaleVector(boid.velocity, deltaTime / 1000)
+  // Velocity is in px/s, so scale by the time passed here too
+  const scaledVelocity = scaleVector(boid.velocity, dt)
   boid.position = addVectors(boid.position, scaledVelocity)
 }
 

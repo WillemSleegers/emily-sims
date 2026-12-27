@@ -43,7 +43,13 @@ export const updateRaindropPosition = (
 ): void => {
   const dt = deltaTime / 1000
 
-  raindrop.velocity = addVectors(raindrop.velocity, raindrop.acceleration)
+  // Acceleration is in px/s² and velocity in px/s, so scale both by the time
+  // passed: acceleration to get the change in velocity, then velocity to get
+  // the change in position
+  raindrop.velocity = addVectors(
+    raindrop.velocity,
+    scaleVector(raindrop.acceleration, dt)
+  )
   raindrop.velocity = constrainVector(raindrop.velocity, 0, raindrop.maxSpeed)
 
   const scaledVelocity = scaleVector(raindrop.velocity, dt)
