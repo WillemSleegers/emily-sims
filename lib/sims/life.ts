@@ -68,16 +68,15 @@ export const drawLifeGrid = (
   ctx: CanvasRenderingContext2D,
   grid: LifeGrid,
   cellSize: number,
-  liveColor = "#ffffff",
-  background = "#0a0a0a",
 ) => {
   const rows = grid.length
   const cols = grid[0]?.length ?? 0
 
-  ctx.fillStyle = background
-  ctx.fillRect(0, 0, cols * cellSize, rows * cellSize)
-
-  ctx.fillStyle = liveColor
+  // Dead cells are left transparent, so the page's background shows through.
+  // Live cells use the text color the canvas inherits from the page. Both
+  // follow the theme, and always contrast with each other.
+  ctx.clearRect(0, 0, cols * cellSize, rows * cellSize)
+  ctx.fillStyle = getComputedStyle(ctx.canvas).color
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
       if (!grid[row][col]) continue
