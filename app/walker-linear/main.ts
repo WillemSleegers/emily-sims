@@ -78,7 +78,8 @@ addControls(
 )
 
 // Click to add a walker with the selected speed and a hue from the selected range
-canvas.addEventListener("mousedown", (event) => {
+canvas.addEventListener("pointerdown", (event) => {
+  if (event.button !== 0) return
   const position = createVector(event.offsetX, event.offsetY)
   walkers.push(createWalker(position, SPEEDS[speed].pxPerSecond, 5, 40, true, randomHueIn(hueRange)))
 })

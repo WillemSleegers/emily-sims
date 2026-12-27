@@ -82,6 +82,7 @@ addControls(playButton, createIconButton(RotateCcw, "Reset", reset))
 // Press a cell to flip it, then drag to paint more cells the same way.
 // Pausing on press stops painted cells from being killed by the next step.
 canvas.addEventListener("pointerdown", (event) => {
+  if (event.button !== 0) return
   const { row, col } = getCellFromEvent(grid, event)
   const cell = cells[row]?.[col]
   if (cell === undefined) return

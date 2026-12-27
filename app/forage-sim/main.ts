@@ -63,11 +63,11 @@ const draw = (ctx: CanvasRenderingContext2D, size: CanvasSize) => {
 createAnimatedCanvas(canvas, { setup, update, draw })
 
 // Left click adds a forager, right click drops a food item
-canvas.addEventListener("mousedown", (event) => {
+canvas.addEventListener("pointerdown", (event) => {
   const position = createVector(event.offsetX, event.offsetY)
   if (event.button === 2) {
     foods.push(createFood(position))
-  } else {
+  } else if (event.button === 0) {
     foragers.push(createForager(position))
   }
 })

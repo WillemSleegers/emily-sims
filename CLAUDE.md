@@ -59,7 +59,7 @@ When adding new simulations:
 1. Create simulation logic in `lib/sims/[name].ts`
 2. Add `app/[name]/index.html` (copy an existing one, change the title) and `app/[name]/main.ts`
 3. In `main.ts`, call `createSimLayout`, define `setup`/`update`/`draw`, pass them to `createAnimatedCanvas` (free-form) or `createAnimatedGridCanvas` (grid-based), then `addControls` and input handlers, so the file reads top to bottom
-4. Follow existing patterns for state (module-level variables) and input (`canvas.addEventListener`); derived structures like a quadtree can be rebuilt from state in `draw` rather than kept in sync on resize
+4. Follow existing patterns for state (module-level variables) and input (`canvas.addEventListener`, with `pointerdown` for mouse and touch alike, and `event.button` to tell left from right clicks); derived structures like a quadtree can be rebuilt from state in `draw` rather than kept in sync on resize
 5. Add navigation link to `app/index.html`
 
 The codebase emphasizes performance, type safety, and educational clarity in simulation implementations.

@@ -71,6 +71,7 @@ addControls(
 // Pointer events handle mouse and touch in one path. Pointer capture keeps
 // move/up events coming even if the pointer leaves the canvas while held.
 canvas.addEventListener("pointerdown", (event) => {
+  if (event.button !== 0) return
   canvas.setPointerCapture(event.pointerId)
   pourCell = getCellFromEvent(grid, event)
 })

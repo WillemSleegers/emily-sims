@@ -45,6 +45,7 @@ const draw = (ctx: CanvasRenderingContext2D, size: CanvasSize) => {
 createAnimatedCanvas(canvas, { draw })
 
 // Click to add a point
-canvas.addEventListener("click", (event) => {
+canvas.addEventListener("pointerdown", (event) => {
+  if (event.button !== 0) return
   points.push(createVector(event.offsetX, event.offsetY))
 })

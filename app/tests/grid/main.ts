@@ -53,7 +53,8 @@ const { grid, redraw } = createAnimatedGridCanvas(canvas, {
 })
 
 // Click to drop a cell into the clicked square
-canvas.addEventListener("mousedown", (event) => {
+canvas.addEventListener("pointerdown", (event) => {
+  if (event.button !== 0) return
   cells.push(getCellFromEvent(grid, event))
   redraw()
 })

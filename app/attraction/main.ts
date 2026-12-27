@@ -36,7 +36,8 @@ const draw = (ctx: CanvasRenderingContext2D, size: CanvasSize) => {
 createAnimatedCanvas(canvas, { update, draw })
 
 // Click to add a circle heading in a random direction
-canvas.addEventListener("click", (event) => {
+canvas.addEventListener("pointerdown", (event) => {
+  if (event.button !== 0) return
   const position = createVector(event.offsetX, event.offsetY)
   const velocity = createVectorFromAngle(randomNumber(0, 360), CIRCLE_SPEED)
   circles.push(createCircle(position, velocity, CIRCLE_COLOR))

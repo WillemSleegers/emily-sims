@@ -43,6 +43,7 @@ const draw = (ctx: CanvasRenderingContext2D, size: CanvasSize) => {
 createAnimatedCanvas(canvas, { setup, update, draw })
 
 // Click anywhere to add another
-canvas.addEventListener("mousedown", (event) => {
+canvas.addEventListener("pointerdown", (event) => {
+  if (event.button !== 0) return
   addBoid(createVector(event.offsetX, event.offsetY))
 })
