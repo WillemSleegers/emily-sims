@@ -14,6 +14,9 @@ type SimLayoutOptions = {
   title: string
   fullscreen?: boolean
   showFPS?: boolean
+  // For grid sims: the same cell size the grid uses, in pixels. Snaps the
+  // border to a whole number of cells so it fits tightly around the canvas.
+  cellSize?: number
 }
 
 // A lucide icon as SVG markup, for use inside HTML template strings
@@ -72,14 +75,18 @@ const fullViewport = {
  * space. Returns the canvas for the sim to draw on, and `addControls` for
  * putting the sim's own buttons in the nav bar once they're ready.
  *
- * The canvas is a square-cornered rectangle, so the slot around it hides
- * whatever would stick out over its rounded border (overflow-hidden). In
- * fullscreen the box is `fixed`, which the slot's overflow doesn't clip.
+ * The canvas sits in a bordered "slot". A grid canvas only covers whole
+ * cells, so the slot rounds its own size down to whole cells too; otherwise
+ * a strip of leftover space would show between the canvas and the border.
+ *
+ * The canvas is a square-cornered rectangle, so the slot hides whatever would
+ * stick out over its rounded border (overflow-hidden). In fullscreen the box
+ * is `fixed`, which the slot's overflow doesn't clip.
  *
  * Fullscreen resizes the canvas exactly once, then animates how much of it
  * is visible:
- * - The canvas lives in a box inside a "slot" that always stays in the page
- *   layout, so the slot always shows where the box goes outside fullscreen.
+ * - The canvas lives in a box inside the slot. The slot always stays in the
+ *   page layout, so it always shows where the box goes outside fullscreen.
  * - Entering: the box jumps to cover the viewport (data-expanded), so the
  *   canvas resizes once to its final size. An animation then starts it
  *   clipped to the slot's rectangle and opens it out to the full viewport.
@@ -93,7 +100,13 @@ export const createSimLayout = ({
   title,
   fullscreen = false,
   showFPS = false,
+  cellSize = 1,
 }: SimLayoutOptions) => {
+  // The largest whole number of cells that fits the available space, after
+  // leaving 2px for the border (1px on each side). With box-content, this is
+  // the size inside the border.
+  const slotSize = `round(down, 100% - 2px, ${cellSize}px)`
+
   document.body.innerHTML = `
     <div id="layout" class="group h-dvh flex flex-col p-4 gap-2">
       <nav class="flex items-center gap-4 justify-between flex-wrap transition-opacity duration-300 ease-in-out group-data-fullscreen:opacity-0">
@@ -111,9 +124,11 @@ export const createSimLayout = ({
         </div>
       </nav>
 
-      <div id="canvas-slot" class="min-h-0 grow overflow-hidden rounded-md border border-foreground">
-        <div id="canvas-box" class="size-full bg-background group-data-expanded:fixed group-data-expanded:inset-0 group-data-expanded:z-40">
-          <canvas class="block touch-none select-none"></canvas>
+      <div class="min-h-0 grow">
+        <div id="canvas-slot" class="box-content overflow-hidden rounded-md border border-foreground" style="width: ${slotSize}; height: ${slotSize}">
+          <div id="canvas-box" class="size-full bg-background group-data-expanded:fixed group-data-expanded:inset-0 group-data-expanded:z-40">
+            <canvas class="block touch-none select-none"></canvas>
+          </div>
         </div>
       </div>
 

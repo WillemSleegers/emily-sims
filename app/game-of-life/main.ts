@@ -28,6 +28,7 @@ const { canvas, addControls } = createSimLayout({
   title: "Game of Life",
   fullscreen: true,
   showFPS: true,
+  cellSize: CELL_SIZE,
 })
 
 // Fill the whole grid with a fresh random pattern

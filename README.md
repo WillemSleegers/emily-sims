@@ -15,7 +15,7 @@ The book uses a global `setup()`/`draw()` sketch. Here, each sim is a page (`app
 
 The canvas's first sizing waits for the `ResizeObserver`'s initial report, which arrives after the page script has run but before the first paint. So `setup` and the first `draw` never run before the rest of `main.ts`, and nothing at the top level of `main.ts` should depend on the canvas size. Canvases also redraw immediately after every resize (resizing wipes a canvas), so a paint never shows a blank frame.
 
-`createSimLayout` (`components/sim-layout.ts`) builds the page around the canvas — title, FPS counter, theme and fullscreen buttons — and returns the canvas plus `addControls` for the sim's own buttons. Controls (`components/controls.ts`) are plain DOM elements whose callbacks update the sim's variables directly.
+`createSimLayout` (`components/sim-layout.ts`) builds the page around the canvas — title, FPS counter, theme and fullscreen buttons — and returns the canvas plus `addControls` for the sim's own buttons. Grid sims also pass it their `cellSize`, so the border around the canvas snaps to whole cells just like the canvas does. Controls (`components/controls.ts`) are plain DOM elements whose callbacks update the sim's variables directly.
 
 ## Fullscreen
 

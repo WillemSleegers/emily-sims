@@ -18,7 +18,12 @@ type Cell = {
 
 const cells: Cell[] = []
 
-const { canvas } = createSimLayout({ title: "Grid Test", fullscreen: true, showFPS: true })
+const { canvas } = createSimLayout({
+  title: "Grid Test",
+  fullscreen: true,
+  showFPS: true,
+  cellSize: CELL_SIZE,
+})
 
 // Each tick, every cell falls one row until it reaches the bottom
 const update = (_deltaTime: number, gridInfo: GridInfo) => {
