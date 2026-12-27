@@ -1,4 +1,4 @@
-import { RotateCcw } from "lucide"
+import { Apple, Bird, RotateCcw } from "lucide"
 
 import {
   Food,
@@ -17,7 +17,7 @@ import { createVector } from "@/lib/utils-vector"
 import { CanvasSize, createAnimatedCanvas } from "@/lib/canvas"
 
 import { createSimLayout } from "@/components/sim-layout"
-import { createIconButton } from "@/components/controls"
+import { createIconButton, createToggleGroup } from "@/components/controls"
 
 // Average seconds between food spawns. Used with deltaTime to convert
 // "food per second" into a per-frame probability.
@@ -26,6 +26,8 @@ const MAX_FOOD = 10
 
 const foragers: Forager[] = []
 const foods: Food[] = []
+// What a left click or tap adds
+let adding: "forager" | "food" = "forager"
 
 const { canvas, addControls } = createSimLayout({
   title: "Forage",
@@ -76,12 +78,23 @@ const reset = () => {
   setup(size)
 }
 
-addControls(createIconButton(RotateCcw, "Reset", reset))
+addControls(
+  createToggleGroup(
+    [
+      { value: "forager", icon: Bird, label: "Add foragers" },
+      { value: "food", icon: Apple, label: "Add food" },
+    ],
+    adding,
+    (value) => (adding = value),
+  ),
+  createIconButton(RotateCcw, "Reset", reset),
+)
 
-// Left click adds a forager, right click drops a food item
+// Left click or tap adds whatever is selected. Right click always drops food,
+// as a shortcut for when there's a mouse.
 canvas.addEventListener("pointerdown", (event) => {
   const position = createVector(event.offsetX, event.offsetY)
-  if (event.button === 2) {
+  if (event.button === 2 || (event.button === 0 && adding === "food")) {
     foods.push(createFood(position))
   } else if (event.button === 0) {
     foragers.push(createForager(position))
