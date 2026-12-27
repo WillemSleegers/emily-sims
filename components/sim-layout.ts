@@ -111,7 +111,7 @@ export const createSimLayout = ({
         </div>
       </nav>
 
-      <div id="canvas-slot" class="min-h-0 grow overflow-hidden rounded border border-foreground">
+      <div id="canvas-slot" class="min-h-0 grow overflow-hidden rounded-md border border-foreground">
         <div id="canvas-box" class="size-full bg-background group-data-expanded:fixed group-data-expanded:inset-0 group-data-expanded:z-40">
           <canvas class="block touch-none select-none"></canvas>
         </div>
