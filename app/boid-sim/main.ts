@@ -1,3 +1,5 @@
+import { RotateCcw } from "lucide"
+
 import { randomNumber } from "@/lib/random/random"
 import {
   Boid,
@@ -10,12 +12,17 @@ import { createVector, createVectorFromAngle, Vector2D } from "@/lib/utils-vecto
 import { CanvasSize, createAnimatedCanvas } from "@/lib/canvas"
 
 import { createSimLayout } from "@/components/sim-layout"
+import { createIconButton } from "@/components/controls"
 
 const SPEED = 125 // px/s
 
 const boids: Boid[] = []
 
-const { canvas } = createSimLayout({ title: "Boid", fullscreen: true, showFPS: true })
+const { canvas, addControls } = createSimLayout({
+  title: "Boid",
+  fullscreen: true,
+  showFPS: true,
+})
 
 // Add a boid heading in a random direction
 const addBoid = (position: Vector2D) => {
@@ -40,7 +47,15 @@ const draw = (ctx: CanvasRenderingContext2D, size: CanvasSize) => {
   boids.forEach((boid) => drawBoid(ctx, boid))
 }
 
-createAnimatedCanvas(canvas, { setup, update, draw })
+const { size } = createAnimatedCanvas(canvas, { setup, update, draw })
+
+// Remove every boid and start over with a single one
+const reset = () => {
+  boids.length = 0
+  setup(size)
+}
+
+addControls(createIconButton(RotateCcw, "Reset", reset))
 
 // Click anywhere to add another
 canvas.addEventListener("pointerdown", (event) => {

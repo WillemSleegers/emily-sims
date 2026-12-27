@@ -133,7 +133,9 @@ type AnimatedCanvasOptions = {
 
 /**
  * A responsive canvas plus an animation loop: `setup` once, then every
- * frame `update` followed by `draw`.
+ * frame `update` followed by `draw`. The returned `size` is updated in place
+ * on every resize, so code outside the loop (like a reset button) can use it
+ * too.
  */
 export const createAnimatedCanvas = (
   canvas: HTMLCanvasElement,
@@ -162,4 +164,6 @@ export const createAnimatedCanvas = (
     update?.(deltaTime, size)
     draw(ctx, size)
   })
+
+  return { size }
 }

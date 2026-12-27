@@ -1,3 +1,5 @@
+import { RotateCcw } from "lucide"
+
 import {
   Food,
   Forager,
@@ -15,6 +17,7 @@ import { createVector } from "@/lib/utils-vector"
 import { CanvasSize, createAnimatedCanvas } from "@/lib/canvas"
 
 import { createSimLayout } from "@/components/sim-layout"
+import { createIconButton } from "@/components/controls"
 
 // Average seconds between food spawns. Used with deltaTime to convert
 // "food per second" into a per-frame probability.
@@ -24,7 +27,11 @@ const MAX_FOOD = 10
 const foragers: Forager[] = []
 const foods: Food[] = []
 
-const { canvas } = createSimLayout({ title: "Forage", fullscreen: true, showFPS: true })
+const { canvas, addControls } = createSimLayout({
+  title: "Forage",
+  fullscreen: true,
+  showFPS: true,
+})
 
 // Seed the world: one forager in the middle and a handful of food items
 // scattered around
@@ -60,7 +67,16 @@ const draw = (ctx: CanvasRenderingContext2D, size: CanvasSize) => {
   foragers.forEach((forager) => drawForager(ctx, forager))
 }
 
-createAnimatedCanvas(canvas, { setup, update, draw })
+const { size } = createAnimatedCanvas(canvas, { setup, update, draw })
+
+// Empty the world and seed it again
+const reset = () => {
+  foragers.length = 0
+  foods.length = 0
+  setup(size)
+}
+
+addControls(createIconButton(RotateCcw, "Reset", reset))
 
 // Left click adds a forager, right click drops a food item
 canvas.addEventListener("pointerdown", (event) => {

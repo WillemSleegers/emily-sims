@@ -6,6 +6,7 @@ import {
   Leaf,
   Rabbit,
   Turtle,
+  X,
   Zap,
   type IconNode,
 } from "lucide"
@@ -21,7 +22,7 @@ import { createVector } from "@/lib/utils-vector"
 import { CanvasSize, createAnimatedCanvas } from "@/lib/canvas"
 
 import { createSimLayout } from "@/components/sim-layout"
-import { createToggleGroup } from "@/components/controls"
+import { createIconButton, createToggleGroup } from "@/components/controls"
 
 // Speed presets
 const SPEEDS = {
@@ -72,9 +73,14 @@ const draw = (ctx: CanvasRenderingContext2D, size: CanvasSize) => {
 
 createAnimatedCanvas(canvas, { update, draw })
 
+const clear = () => {
+  walkers.length = 0
+}
+
 addControls(
   createToggleGroup(toOptions(SPEEDS), speed, (value) => (speed = value)),
   createToggleGroup(toOptions(HUE_RANGES), hueRange, (value) => (hueRange = value)),
+  createIconButton(X, "Clear", clear),
 )
 
 // Click to add a walker with the selected speed and a hue from the selected range

@@ -1,3 +1,5 @@
+import { RotateCcw } from "lucide"
+
 import {
   createRaindrop,
   drawRaindrop,
@@ -10,7 +12,7 @@ import { randomNumber } from "@/lib/random/random"
 import { CanvasSize, createAnimatedCanvas } from "@/lib/canvas"
 
 import { createSimLayout } from "@/components/sim-layout"
-import { createColorPicker } from "@/components/controls"
+import { createColorPicker, createIconButton } from "@/components/controls"
 
 // Gravity in px/s²: Earth's 9.8 m/s², at a scale of 60 pixels per meter
 const GRAVITY = createVector(0, 9.8 * 60)
@@ -62,9 +64,18 @@ const draw = (ctx: CanvasRenderingContext2D, size: CanvasSize) => {
   raindrops.forEach((raindrop) => drawRaindrop(ctx, raindrop))
 }
 
-createAnimatedCanvas(canvas, { setup, update, draw })
+const { size } = createAnimatedCanvas(canvas, { setup, update, draw })
 
-addControls(createColorPicker(color, (newColor) => (color = newColor)))
+// Go back to the initial amount of rain, in the currently selected color
+const reset = () => {
+  raindrops.length = 0
+  setup(size)
+}
+
+addControls(
+  createColorPicker(color, (newColor) => (color = newColor)),
+  createIconButton(RotateCcw, "Reset", reset),
+)
 
 // Pointer events handle mouse and touch in one path. Pointer capture keeps
 // move/up events coming even if the pointer leaves the canvas while held.

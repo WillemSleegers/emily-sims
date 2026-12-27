@@ -1,3 +1,5 @@
+import { X } from "lucide"
+
 import {
   Circle,
   createCircle,
@@ -11,13 +13,18 @@ import { randomNumber } from "@/lib/random/random"
 import { CanvasSize, createAnimatedCanvas } from "@/lib/canvas"
 
 import { createSimLayout } from "@/components/sim-layout"
+import { createIconButton } from "@/components/controls"
 
 const CIRCLE_SPEED = 50
 const CIRCLE_COLOR = "#00a63e"
 
 const circles: Circle[] = []
 
-const { canvas } = createSimLayout({ title: "Attraction", fullscreen: true, showFPS: true })
+const { canvas, addControls } = createSimLayout({
+  title: "Attraction",
+  fullscreen: true,
+  showFPS: true,
+})
 
 // Pull the circles towards each other and have them bounce off the edges
 const update = (deltaTime: number, size: CanvasSize) => {
@@ -34,6 +41,12 @@ const draw = (ctx: CanvasRenderingContext2D, size: CanvasSize) => {
 }
 
 createAnimatedCanvas(canvas, { update, draw })
+
+const clear = () => {
+  circles.length = 0
+}
+
+addControls(createIconButton(X, "Clear", clear))
 
 // Click to add a circle heading in a random direction
 canvas.addEventListener("pointerdown", (event) => {
